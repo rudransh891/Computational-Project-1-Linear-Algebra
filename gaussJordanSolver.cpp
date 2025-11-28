@@ -31,23 +31,8 @@ vector<double> combineRows(vector<double> row1, vector<double> row2, double c1, 
     return result;
 }
 
-
-
-vector<vector<double>> inverse(vector<vector<double>> matrix){
+vector<double> gaussJordanEliminiation(vector<vector<double>> matrix, vector<double> result){
     int n = matrix.size();
-    vector<vector<double>> result;
-    for(int i = 0; i < n; i++){
-        vector<double> tmp(n);
-        for(int j = 0; j < n; j++){
-            if(i == j){
-                tmp[j] = 1;
-            }
-            else{
-                tmp[j] = 0;
-            }
-        }
-        result.push_back(tmp);
-    }
 
     //This part makes a diagonal matrix
     for(int i = 0; i < n; i++){
@@ -67,12 +52,11 @@ vector<vector<double>> inverse(vector<vector<double>> matrix){
                 return {};
             }
         }
-        if(i == n-1) break;
         //Code in this block performs elimination
         for(int j = i+1; j <n;j++){
             double multiplier = matrix[j][i]/matrix[i][i];
             matrix[j] = combineRows(matrix[i], matrix[j], -multiplier, 1);
-            result[j] = combineRows(result[i], result[j], -multiplier, 1);
+            result[j] = -multiplier * result[i] + result[j];
         }
     }
 
@@ -81,7 +65,7 @@ vector<vector<double>> inverse(vector<vector<double>> matrix){
         for(int j = i-1; j >=0; j--){
             double multiplier = matrix[j][i]/matrix[i][i];
             matrix[j] = combineRows(matrix[i], matrix[j], -multiplier, 1);
-            result[j] = combineRows(result[i], result[j], -multiplier, 1);
+            result[j] = -multiplier * result[i] + result[j];
         }
     }
 
@@ -89,7 +73,7 @@ vector<vector<double>> inverse(vector<vector<double>> matrix){
     for(int i = 0; i < n; i++){
         double multiplier = 1/matrix[i][i];
         matrix[i][i] = 1;
-        result[i] = combineRows(result[i], result[i], multiplier, 0);
+        result[i] = result[i] * multiplier;
     }
     return result;
 
@@ -106,9 +90,21 @@ void printMatrix(vector<vector<double>> matrix){
 
 int main(){
     int n = 3;
-
-    vector<vector<double>> matrix = inputMatrix(3);
-    printMatrix(inverse(matrix));
+    cout << "Input number of unknowns: " << endl;
+    cin >> n;
+    cout << "Input coefficientes in matrix form: \n";
+    vector<vector<double>> matrix = inputMatrix(n);
+    cout << "input the RHS column: " << endl;
+    vector<double> b(n);
+    for(auto &i:b){
+        cin >> i;
+    }
+    
+    vector<double> result = gaussJordanEliminiation(matrix, b);
+    for(int i = 0; i < n; i++){
+        cout << "x" << i+1 << " = " << result[i] << endl;
+    }
+    
 
     return 0;
 }
